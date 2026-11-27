@@ -40,6 +40,10 @@
       @error('email')
         <p class="erro-campo">{{ $message }}</p>
       @enderror
+      <label>Telefone<input type="tel" name="telefone" value="{{ old('telefone') }}" required maxlength="20" autocomplete="tel"></label>
+      @error('telefone')
+        <p class="erro-campo">{{ $message }}</p>
+      @enderror
       <label>Senha<input type="password" name="password" required minlength="8" maxlength="255" autocomplete="new-password"></label>
       @error('password')
         <p class="erro-campo">{{ $message }}</p>

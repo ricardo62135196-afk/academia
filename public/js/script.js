@@ -68,10 +68,6 @@
       });
     }
 
-    // Minha Conta
-    const conta = $('form[data-simulacao]');
-    if (conta) conta.addEventListener('submit', e => { e.preventDefault(); aviso('Alterações salvas (simulação)'); });
-
     // Bloco de notas com dia limite
     const lista = $('#listaNotas');
     if (lista) {

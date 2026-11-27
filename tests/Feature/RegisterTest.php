@@ -18,6 +18,7 @@ class RegisterTest extends TestCase
         $this->get('/login?aba=cadastro')
             ->assertOk()
             ->assertSee('action="'.route('cadastro.store').'"', false)
+            ->assertSee('name="telefone"', false)
             ->assertSee('name="password"', false);
     }
 
@@ -27,6 +28,7 @@ class RegisterTest extends TestCase
         $this->post(route('cadastro.store'), [
             'name' => 'Marina Costa',
             'email' => 'marina@example.com',
+            'telefone' => '47999999999',
             'password' => 'senha-segura-123',
         ])->assertRedirect('/principal');
 
@@ -34,6 +36,7 @@ class RegisterTest extends TestCase
 
         $this->assertModelExists($usuario);
         $this->assertAuthenticatedAs($usuario);
+        $this->assertSame('47999999999', $usuario->telefone);
         $this->assertNotSame('senha-segura-123', $usuario->password);
         $this->assertTrue(Hash::check('senha-segura-123', $usuario->password));
     }
@@ -46,6 +49,7 @@ class RegisterTest extends TestCase
         $this->post(route('cadastro.store'), [
             'name' => 'Outra Marina',
             'email' => 'marina@example.com',
+            'telefone' => '47999999999',
             'password' => 'senha-segura-123',
         ])->assertSessionHasErrors('email');
 
@@ -58,8 +62,21 @@ class RegisterTest extends TestCase
         $this->post(route('cadastro.store'), [
             'name' => 'Marina Costa',
             'email' => 'marina@example.com',
+            'telefone' => '47999999999',
             'password' => '1234567',
         ])->assertSessionHasErrors('password');
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    #[Test]
+    public function cadastro_rejeita_telefone_ausente_sem_criar_conta(): void
+    {
+        $this->post(route('cadastro.store'), [
+            'name' => 'Marina Costa',
+            'email' => 'marina@example.com',
+            'password' => 'senha-segura-123',
+        ])->assertSessionHasErrors('telefone');
 
         $this->assertDatabaseCount('users', 0);
     }

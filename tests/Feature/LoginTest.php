@@ -23,6 +23,32 @@ class LoginTest extends TestCase
     }
 
     #[Test]
+    public function visitante_e_redirecionado_ao_login_ao_acessar_paginas_do_painel(): void
+    {
+        $paginasDoPainel = [
+            '/alunos',
+            '/principal',
+            '/modalidades',
+            '/meu-objetivo',
+            '/dicas-de-treino',
+            '/atendimento',
+            '/opcoes',
+            '/minha-conta',
+            '/notificacoes',
+            '/mural',
+            '/imc',
+            '/agendamento',
+            '/admin/professores',
+        ];
+
+        foreach ($paginasDoPainel as $pagina) {
+            $this->get($pagina)->assertRedirect('/login');
+        }
+
+        $this->post('/alunos', [])->assertRedirect('/login');
+    }
+
+    #[Test]
     public function login_autentica_usuario_e_mantem_sessao_na_tela_de_professores(): void
     {
         $usuario = User::factory()->create([

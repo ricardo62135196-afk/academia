@@ -9,27 +9,31 @@ use App\Http\Controllers\ProfessorAdminController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MinhaContaController;
 
-Route::get('/alunos', [AlunosController::class, 'index'])->name('alunos.index');
-Route::post('/alunos', [AlunosController::class, 'store'])->name('alunos.store');
+Route::get('/alunos', [AlunosController::class, 'index'])->middleware('auth')->name('alunos.index');
+Route::post('/alunos', [AlunosController::class, 'store'])->middleware('auth')->name('alunos.store');
 Route::post('/cadastro', [RegisterController::class, 'store'])->name('cadastro.store');
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
 Route::post('/login', LoginController::class)->middleware('throttle:6,1')->name('login.store');
 Route::redirect('/professores/cadastrar', '/admin/professores')->name('professores.create');
 
 Route::view('/', 'inicio');
-Route::view('/login', 'auth');
-Route::view('/principal', 'principal');
-Route::view('/modalidades', 'modalidades');
+Route::view('/login', 'auth')->name('login');
+Route::view('/principal', 'principal')->middleware('auth');
+Route::view('/modalidades', 'modalidades')->middleware('auth');
 Route::view('/professores', 'professores');
 Route::view('/professores/{id}', 'professor')->whereNumber('id');
-Route::view('/meu-objetivo', 'meu-objetivo');
-Route::view('/dicas-de-treino', 'dicas-de-treino');
-Route::view('/atendimento', 'atendimento');
-Route::view('/opcoes', 'opcoes');
-Route::view('/minha-conta', 'minha-conta');
-Route::view('/notificacoes', 'notificacoes');
-Route::view('/mural', 'mural');
+Route::view('/meu-objetivo', 'meu-objetivo')->middleware('auth');
+Route::view('/dicas-de-treino', 'dicas-de-treino')->middleware('auth');
+Route::view('/atendimento', 'atendimento')->middleware('auth');
+Route::view('/opcoes', 'opcoes')->middleware('auth');
+Route::view('/minha-conta', 'minha-conta')->middleware('auth')->name('minha-conta');
+Route::put('/minha-conta', [MinhaContaController::class, 'update'])
+    ->middleware('auth')
+    ->name('minha-conta.update');
+Route::view('/notificacoes', 'notificacoes')->middleware('auth');
+Route::view('/mural', 'mural')->middleware('auth');
 
 Route::get('/api/modalidades', [AcademiaController::class, 'modalidades']);
 Route::get('/api/modalidades/{id}', [AcademiaController::class, 'modalidade'])->whereNumber('id');
@@ -39,18 +43,18 @@ Route::get('/api/professores/{id}', [AcademiaController::class, 'professor'])->w
 Route::get('/api/planos', [AcademiaController::class, 'planos']);
 Route::get('/api/planos/{id}', [AcademiaController::class, 'plano'])->whereNumber('id');
 
-route::get('/imc', [App\Http\Controllers\ImcController::class, 'index'])->name('imc.index');
-route::post('/imc', [App\Http\Controllers\ImcController::class, 'calcularImc'])->name('imc.calcularImc');
+Route::get('/imc', [App\Http\Controllers\ImcController::class, 'index'])->middleware('auth')->name('imc.index');
+Route::post('/imc', [App\Http\Controllers\ImcController::class, 'calcularImc'])->middleware('auth')->name('imc.calcularImc');
 
-Route::get('/agendamento', [AgendamentoController::class, 'index'])->name('agendamento.index');
-Route::post('/agendamento', [AgendamentoController::class, 'store'])->name('agendamento.store');
+Route::get('/agendamento', [AgendamentoController::class, 'index'])->middleware('auth')->name('agendamento.index');
+Route::post('/agendamento', [AgendamentoController::class, 'store'])->middleware('auth')->name('agendamento.store');
 
 Route::view('/contato', 'contato')->name('contato');
 
 Route::get('/contato', [ContatoController::class, 'index'])->name('contato.index');
 Route::post('/contato', [ContatoController::class, 'enviar'])->name('contato.enviar');
 
-Route::prefix('admin/professores')->name('admin.professores.')->controller(ProfessorAdminController::class)->group(function () {
+Route::prefix('admin/professores')->name('admin.professores.')->controller(ProfessorAdminController::class)->middleware('auth')->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/novo', 'create')->name('create');
     Route::post('/', 'store')->name('store');

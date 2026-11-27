@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Professor;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,13 @@ use Tests\TestCase;
 class ProfessorAdminTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     #[Test]
     public function lista_professores_do_banco_com_acoes_de_edicao_e_exclusao(): void
