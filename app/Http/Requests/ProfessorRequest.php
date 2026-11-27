@@ -35,13 +35,26 @@ class ProfessorRequest extends FormRequest
     public function rules(): array
     {
         $idAtual = (int) $this->route('id');
+        $cadastroPublico = $this->routeIs('cadastro.professor.store');
+        $regrasCpf = [
+            'bail',
+            'required',
+            new Cpf,
+            Rule::unique('professores', 'cpf')->ignore($idAtual),
+        ];
+
+        if ($cadastroPublico) {
+            $regrasCpf[] = Rule::unique('cadastros_professores', 'cpf');
+        }
 
         return [
             'nome' => ['required', 'string', 'min:3', 'max:255'],
             'profissao' => ['nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'telefone' => ['nullable', 'string', 'max:255'],
-            'cpf' => ['bail', 'required', new Cpf, Rule::unique('professores', 'cpf')->ignore($idAtual)],
+            'email' => $cadastroPublico
+                ? ['required', 'email', 'max:255', Rule::unique('users', 'email')]
+                : ['nullable', 'email', 'max:255'],
+            'telefone' => ['nullable', 'string', 'max:'.($cadastroPublico ? '20' : '255')],
+            'cpf' => $regrasCpf,
             'modalidade' => ['required', Rule::in(config('academia.modalidades'))],
             'especialidades' => ['required', 'array', 'min:1', 'max:6'],
             'especialidades.*' => ['string', 'max:40'],
@@ -50,6 +63,9 @@ class ProfessorRequest extends FormRequest
             'ativo' => ['boolean'],
             'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remover_foto' => ['boolean'],
+            'password' => $cadastroPublico
+                ? ['required', 'string', 'min:8', 'max:255', 'confirmed']
+                : ['sometimes', 'nullable', 'string', 'min:8', 'max:255'],
         ];
     }
 

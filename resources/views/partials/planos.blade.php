@@ -20,11 +20,28 @@ $planos = [
   ],
 ];
 $logado = $logado ?? false;
+$planoAtualId = $planoAtualId ?? auth()->user()?->plano_id;
+$somentePlano = $somentePlano ?? false;
+
+if ($somentePlano && $planoAtualId !== null) {
+  $planos = array_filter(
+    $planos,
+    fn (array $plano, int $indice): bool => $indice + 1 === $planoAtualId,
+    ARRAY_FILTER_USE_BOTH
+  );
+}
 @endphp
-<div class="planos">
+@error('plano_id')
+  <p class="erro-campo" role="alert">{{ $message }}</p>
+@enderror
+<div class="planos" id="planos">
   @foreach ($planos as $i => $p)
-    <a class="plano" href="{{ $logado ? url('/atendimento') . '?plano=' . ($i + 1) . '#pagamento' : url('/login') . '?plano=' . ($i + 1) }}">
+    @php($planoId = $i + 1)
+    <article class="plano {{ $planoAtualId === $planoId ? 'selecionado' : '' }}">
       <h3>{{ $p['nome'] }}</h3>
+      @if ($planoAtualId === $planoId)
+        <p class="plano-atual">Seu plano atual</p>
+      @endif
       <p>{{ $p['freq'] }}</p>
       <p class="preco">R$ {{ $p['preco'] }}<small>/mês</small></p>
       @if ($logado)<p class="info">{{ $p['info'] }}</p>@endif
@@ -36,7 +53,20 @@ $logado = $logado ?? false;
       <ul class="beneficios">
         @foreach ($p['inclui'] as $item)<li>{{ $item }}</li>@endforeach
       </ul>
-      @if ($logado)<span class="btn cheio">Gerar pagamento</span>@endif
-    </a>
+      @if ($logado)
+        <form method="POST" action="{{ route('meu-objetivo.plano.store') }}">
+          @csrf
+          <button class="btn cheio" type="submit" name="plano_id" value="{{ $planoId }}"
+                  @disabled($planoAtualId === $planoId)>
+            {{ $planoAtualId === $planoId ? 'Plano selecionado' : 'Escolher este plano' }}
+          </button>
+        </form>
+        @if ($planoAtualId === $planoId)
+          <a class="btn ciano" href="{{ url('/atendimento') . '?plano=' . $planoId . '#pagamento' }}">Gerar pagamento</a>
+        @endif
+      @else
+        <a class="btn cheio" href="{{ url('/login') . '?plano=' . $planoId }}">Entrar para escolher</a>
+      @endif
+    </article>
   @endforeach
 </div>

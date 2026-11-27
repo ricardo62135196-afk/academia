@@ -1,6 +1,19 @@
 @extends('layouts.painel')
 @section('titulo', 'Meu Objetivo')
 @section('pagina')
+@if (session('sucesso'))
+  <div class="alerta sucesso" role="status">{{ session('sucesso') }}</div>
+@endif
+<section class="bloco">
+  <h2>Meu plano</h2>
+  @if (auth()->user()->plano_id)
+    <p class="destaque">Seu plano atual: Sete {{ auth()->user()->plano_id }}</p>
+    <p>Se quiser, você pode trocar para outro plano.</p>
+    @include('partials.planos', ['logado' => true, 'somentePlano' => true])
+  @else
+    <p>Você ainda não escolheu um plano. <a class="destaque" href="{{ url('/principal') }}">Escolha um plano na página principal</a>.</p>
+  @endif
+</section>
 <section class="bloco">
   <h2>Bloco de notas</h2>
   <form id="formNota" class="linha">

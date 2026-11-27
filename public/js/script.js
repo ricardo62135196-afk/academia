@@ -50,10 +50,22 @@
         document.querySelectorAll('[data-painel]').forEach(s => s.hidden = s.dataset.painel !== n);
       };
       abas.forEach(b => b.addEventListener('click', () => mostrar(b.dataset.aba)));
-      mostrar(p.get('aba') === 'cadastro' ? 'cadastro' : 'login');
+      const aba = p.get('aba');
+      mostrar(['cadastro', 'professor'].includes(aba) ? aba : 'login');
       if (['1', '2', '3'].includes(p.get('plano'))) {
         const d = $('#planoEscolhido'); d.textContent = 'Plano escolhido: Sete ' + p.get('plano'); d.hidden = false;
       }
+    }
+
+    const campoCpfProfessor = document.querySelector('[data-painel="professor"] input[name="cpf"]');
+    if (campoCpfProfessor) {
+      campoCpfProfessor.addEventListener('input', () => {
+        const d = campoCpfProfessor.value.replace(/\D/g, '').slice(0, 11);
+        campoCpfProfessor.value = d
+          .replace(/^(\d{3})(\d)/, '$1.$2')
+          .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+          .replace(/\.(\d{3})(\d)/, '.$1-$2');
+      });
     }
 
     // Opções

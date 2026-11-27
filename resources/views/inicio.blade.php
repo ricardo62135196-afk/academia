@@ -7,6 +7,7 @@
     <a class="link-topo" href="{{ url('/professores') }}">Professores</a>
     <a class="btn ciano" href="{{ url('/login') }}">Login</a>
     <a class="btn cheio" href="{{ url('/login') }}?aba=cadastro">Cadastro</a>
+    <a class="btn ciano" href="{{ url('/login') }}?aba=professor">Cadastro de professor</a>
   </nav>
 </header>
 <section class="hero">

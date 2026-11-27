@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademiaController;
+use App\Http\Controllers\AulaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AlunosController;
 use App\Http\Controllers\ContatoController;
@@ -10,10 +11,22 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MinhaContaController;
+use App\Http\Controllers\ProfessorCadastroController;
+use App\Http\Controllers\PlanoController;
 
 Route::get('/alunos', [AlunosController::class, 'index'])->middleware('auth')->name('alunos.index');
 Route::post('/alunos', [AlunosController::class, 'store'])->middleware('auth')->name('alunos.store');
 Route::post('/cadastro', [RegisterController::class, 'store'])->name('cadastro.store');
+Route::post('/cadastro-professor', [ProfessorCadastroController::class, 'store'])->name('cadastro.professor.store');
+Route::post('/meu-objetivo/plano', [PlanoController::class, 'store'])
+    ->middleware('auth')
+    ->name('meu-objetivo.plano.store');
+Route::middleware('auth')->prefix('aulas')->name('aulas.')->controller(AulaController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/nova', 'create')->middleware('can:create-classes')->name('create');
+    Route::post('/', 'store')->middleware('can:create-classes')->name('store');
+    Route::post('/{aula}/inscricoes', 'enroll')->middleware('can:enroll-classes')->name('enroll');
+});
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
 Route::post('/login', LoginController::class)->middleware('throttle:6,1')->name('login.store');
 Route::redirect('/professores/cadastrar', '/admin/professores')->name('professores.create');
@@ -24,11 +37,13 @@ Route::view('/principal', 'principal')->middleware('auth');
 Route::view('/modalidades', 'modalidades')->middleware('auth');
 Route::view('/professores', 'professores');
 Route::view('/professores/{id}', 'professor')->whereNumber('id');
-Route::view('/meu-objetivo', 'meu-objetivo')->middleware('auth');
+Route::view('/meu-objetivo', 'meu-objetivo')->middleware('auth')->name('meu-objetivo');
 Route::view('/dicas-de-treino', 'dicas-de-treino')->middleware('auth');
 Route::view('/atendimento', 'atendimento')->middleware('auth');
 Route::view('/opcoes', 'opcoes')->middleware('auth');
-Route::view('/minha-conta', 'minha-conta')->middleware('auth')->name('minha-conta');
+Route::get('/minha-conta', [MinhaContaController::class, 'index'])
+    ->middleware('auth')
+    ->name('minha-conta');
 Route::put('/minha-conta', [MinhaContaController::class, 'update'])
     ->middleware('auth')
     ->name('minha-conta.update');
@@ -54,7 +69,7 @@ Route::view('/contato', 'contato')->name('contato');
 Route::get('/contato', [ContatoController::class, 'index'])->name('contato.index');
 Route::post('/contato', [ContatoController::class, 'enviar'])->name('contato.enviar');
 
-Route::prefix('admin/professores')->name('admin.professores.')->controller(ProfessorAdminController::class)->middleware('auth')->group(function () {
+Route::prefix('admin/professores')->name('admin.professores.')->controller(ProfessorAdminController::class)->middleware(['auth', 'can:manage-professors'])->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/novo', 'create')->name('create');
     Route::post('/', 'store')->name('store');

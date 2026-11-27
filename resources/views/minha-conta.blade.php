@@ -19,4 +19,30 @@
     <button class="btn cheio" type="submit">Salvar alterações</button>
   </form>
 </section>
+@if (auth()->user()->role === 'professor')
+  <section class="bloco">
+    <h2>Informações profissionais</h2>
+    @if ($professor)
+      <p><strong>Status do perfil:</strong> {{ $professor->ativo ? 'Aprovado e visível no site' : 'Aguardando aprovação' }}</p>
+      <p><strong>Profissão:</strong> {{ $professor->profissao ?: 'Não informada' }}</p>
+      <p><strong>CPF:</strong> {{ $professor->cpf ?: 'Não informado' }}</p>
+      <p><strong>Modalidade:</strong> {{ $professor->modalidade ?: 'Não informada' }}</p>
+      <p><strong>Horário de trabalho:</strong> {{ $professor->horario_trabalho ?: 'Não informado' }}</p>
+      <h3>Especialidades</h3>
+      @if ($professor->especialidades)
+        <ul>
+          @foreach ($professor->especialidades as $especialidade)
+            <li>{{ $especialidade }}</li>
+          @endforeach
+        </ul>
+      @else
+        <p>Não informadas</p>
+      @endif
+      <h3>Biografia</h3>
+      <p>{{ $professor->biografia ?: 'Não informada' }}</p>
+    @else
+      <p>Nenhum perfil profissional está vinculado a esta conta. Entre em contato com a academia.</p>
+    @endif
+  </section>
+@endif
 @endsection

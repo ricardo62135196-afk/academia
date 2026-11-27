@@ -37,6 +37,7 @@ class RegisterTest extends TestCase
         $this->assertModelExists($usuario);
         $this->assertAuthenticatedAs($usuario);
         $this->assertSame('47999999999', $usuario->telefone);
+        $this->assertSame('aluno', $usuario->role);
         $this->assertNotSame('senha-segura-123', $usuario->password);
         $this->assertTrue(Hash::check('senha-segura-123', $usuario->password));
     }

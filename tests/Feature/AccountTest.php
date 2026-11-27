@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Professor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,6 +45,54 @@ class AccountTest extends TestCase
             ->assertSee('value="11988887777"', false)
             ->assertSee('value="1990-02-20"', false)
             ->assertDontSee('value="Marina Costa"', false);
+    }
+
+    #[Test]
+    public function conta_de_professor_exibe_informacoes_profissionais_do_perfil_vinculado(): void
+    {
+        $professor = User::factory()->create([
+            'name' => 'Lucas Pereira',
+            'role' => 'professor',
+        ]);
+
+        Professor::query()->create([
+            'user_id' => $professor->id,
+            'nome' => 'Lucas Pereira',
+            'profissao' => 'Personal trainer',
+            'email' => $professor->email,
+            'telefone' => '47999999999',
+            'cpf' => '529.982.247-25',
+            'modalidade' => 'Pilates',
+            'especialidades' => ['Yoga', 'Respiração'],
+            'biografia' => 'Instrutor com experiência em aulas e atendimento individualizado.',
+            'horario_trabalho' => 'Segunda a sexta, 08:00 às 16:00',
+            'foto' => 'img/professores/padrao.svg',
+            'ativo' => false,
+        ]);
+
+        $this->actingAs($professor)
+            ->get(route('minha-conta'))
+            ->assertOk()
+            ->assertSee('Informações profissionais')
+            ->assertSee('Aguardando aprovação')
+            ->assertSee('Personal trainer')
+            ->assertSee('529.982.247-25')
+            ->assertSee('Pilates')
+            ->assertSee('Segunda a sexta, 08:00 às 16:00')
+            ->assertSee('Yoga')
+            ->assertSee('Respiração')
+            ->assertSee('Instrutor com experiência em aulas e atendimento individualizado.');
+    }
+
+    #[Test]
+    public function conta_de_aluno_nao_exibe_informacoes_profissionais(): void
+    {
+        $aluno = User::factory()->create(['role' => 'aluno']);
+
+        $this->actingAs($aluno)
+            ->get(route('minha-conta'))
+            ->assertOk()
+            ->assertDontSee('Informações profissionais');
     }
 
     #[Test]
