@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html">Início</a>
+    <a href="imc.html">IMC</a>
+    <a href="agendamento.html">Agendamento</a>
+    <a href="cadastro.html">Cadastro</a>
+    <a href="contato.html">Contato</a>
+</nav>
+    <main>
+        <div class="card">
+            <h1>Cadastro</h1>
+
+            <form id="form-cadastro">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" maxlength="100" placeholder="Seu nome completo" required>
+
+                <label for="email">E-mail</label>
+                <input type="email" id="email" maxlength="150" placeholder="seu@email.com" required>
+
+                <label for="telefone">Telefone (opcional)</label>
+                <input type="text" id="telefone" maxlength="20" placeholder="(47) 99999-9999">
+
+                <label for="nascimento">Data de nascimento (opcional)</label>
+                <input type="date" id="nascimento">
+
+                <button type="submit">Cadastrar</button>
+            </form>
+
+            <div id="erro" class="alert alert-error" hidden></div>
+            <div id="sucesso" class="alert alert-success" hidden></div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Dados do projeto no Supabase (Project Settings > API)
+        const SUPABASE_URL = 'https://lwwfagkudcksxktdvpvd.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_GUN2u2mgT21UI6H_FYrqyw_h-E5Ei_T';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Não permite data de nascimento no futuro
+        const hoje = new Date();
+        document.getElementById('nascimento').max =
+            hoje.getFullYear() + '-' +
+            String(hoje.getMonth() + 1).padStart(2, '0') + '-' +
+            String(hoje.getDate()).padStart(2, '0');
+
+        document.getElementById('form-cadastro').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const erro = document.getElementById('erro');
+            const sucesso = document.getElementById('sucesso');
+            erro.hidden = true;
+            sucesso.hidden = true;
+
+            if (!this.reportValidity()) return;
+
+            const botao = this.querySelector('button[type="submit"]');
+            const nome = document.getElementById('nome').value.trim();
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const telefone = document.getElementById('telefone').value.trim();
+            const nascimento = document.getElementById('nascimento').value;
+
+            botao.disabled = true;
+
+            const { error } = await db.from('usuarios').insert({
+                nome: nome,
+                email: email,
+                telefone: telefone || null,
+                data_nascimento: nascimento || null
+            });
+
+            botao.disabled = false;
+
+            if (error) {
+                console.error(error);
+                // 23505 = e-mail já cadastrado (índice único)
+                erro.textContent = error.code === '23505'
+                    ? 'Este e-mail já está cadastrado.'
+                    : 'Não foi possível concluir o cadastro. Tente novamente.';
+                erro.hidden = false;
+                return;
+            }
+
+            this.reset();
+            sucesso.textContent = 'Cadastro realizado com sucesso!';
+            sucesso.hidden = false;
+        });
+    </script>
+</body>
+</html>
