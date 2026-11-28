@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Aula</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html">Início</a>
+    <a href="imc.html">IMC</a>
+    <a href="agendamento.html">Agendamento</a>
+    <a href="contato.html">Contato</a>
+</nav>
+    <main>
+        <div class="card">
+            <h1>Agendar Aula</h1>
+
+            <form id="form-agendamento">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" placeholder="Seu nome completo" required>
+
+                <label>Modalidade</label>
+                <div class="opcoes">
+                    <label><input type="radio" name="modalidade" value="Musculação" required> Musculação</label>
+                    <label><input type="radio" name="modalidade" value="Pilates"> Pilates</label>
+                    <label><input type="radio" name="modalidade" value="Spinning"> Spinning</label>
+                </div>
+
+                <div class="linha">
+                    <div>
+                        <label for="data">Data</label>
+                        <input type="date" id="data" required>
+                    </div>
+                    <div>
+                        <label for="horario">Horário</label>
+                        <input type="time" id="horario" required>
+                    </div>
+                </div>
+
+                <button type="submit">Enviar pelo WhatsApp</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Troque pelo número da academia: 55 + DDD + número, só dígitos
+        const WHATSAPP_NUMERO = '5500000000000';
+
+        // Não permite datas passadas
+        const hoje = new Date();
+        const yyyy = hoje.getFullYear();
+        const mm = String(hoje.getMonth() + 1).padStart(2, '0');
+        const dd = String(hoje.getDate()).padStart(2, '0');
+        document.getElementById('data').min = yyyy + '-' + mm + '-' + dd;
+
+        document.getElementById('form-agendamento').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (!this.reportValidity()) return;
+
+            const nome = document.getElementById('nome').value.trim();
+            const modalidade = document.querySelector('input[name="modalidade"]:checked').value;
+            const [ano, mes, dia] = document.getElementById('data').value.split('-');
+            const horario = document.getElementById('horario').value;
+
+            const mensagem =
+                'Olá! Gostaria de agendar uma aula.\n\n' +
+                'Nome: ' + nome + '\n' +
+                'Modalidade: ' + modalidade + '\n' +
+                'Data: ' + dia + '/' + mes + '/' + ano + '\n' +
+                'Horário: ' + horario;
+
+            const url = 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encodeURIComponent(mensagem);
+            window.open(url, '_blank');
+        });
+    </script>
+</body>
+</html>

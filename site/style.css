@@ -1,0 +1,80 @@
+* { box-sizing: border-box; }
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    min-height: 100vh;
+}
+nav {
+    background: #1f2937;
+    padding: .8rem 1rem;
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+nav a { color: #fff; text-decoration: none; font-weight: bold; }
+nav a:hover { text-decoration: underline; }
+main {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+.card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .1);
+    width: 100%;
+    max-width: 420px;
+}
+h1 { text-align: center; margin-top: 0; font-size: 1.5rem; }
+label { display: block; margin: 1rem 0 .3rem; font-weight: bold; }
+input[type="text"], input[type="email"], input[type="number"],
+input[type="date"], input[type="time"], textarea {
+    width: 100%;
+    padding: .6rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+}
+textarea { resize: vertical; min-height: 120px; }
+.opcoes label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: .4rem 0;
+    font-weight: normal;
+    cursor: pointer;
+}
+.linha { display: flex; gap: 1rem; }
+.linha > div { flex: 1; }
+button {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: .8rem;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+.alert { margin-top: 1rem; padding: .8rem; border-radius: 6px; }
+.alert-error { background: #fee2e2; color: #991b1b; }
+.resultado { background: #e0f2fe; color: #075985; text-align: center; }
+.resultado .valor { font-size: 2rem; font-weight: bold; }
+.menu a {
+    display: block;
+    margin: .6rem 0;
+    padding: .8rem;
+    background: #2563eb;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+}
+.menu a:hover { background: #1d4ed8; }
+[hidden] { display: none !important; }

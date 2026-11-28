@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Mensagem</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html">Início</a>
+    <a href="imc.html">IMC</a>
+    <a href="agendamento.html">Agendamento</a>
+    <a href="contato.html">Contato</a>
+</nav>
+    <main>
+        <div class="card">
+            <h1>Enviar Mensagem</h1>
+
+            <form id="form-contato">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" placeholder="Seu nome completo" required>
+
+                <label for="email">E-mail</label>
+                <input type="email" id="email" placeholder="seu@email.com" required>
+
+                <label for="assunto">Assunto</label>
+                <input type="text" id="assunto" placeholder="Assunto da mensagem" required>
+
+                <label for="mensagem">Mensagem</label>
+                <textarea id="mensagem" placeholder="Escreva sua mensagem" required></textarea>
+
+                <button type="submit">Enviar por e-mail</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Troque pelo e-mail que vai receber as mensagens
+        const EMAIL_DESTINO = 'contato@exemplo.com';
+
+        document.getElementById('form-contato').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (!this.reportValidity()) return;
+
+            const nome = document.getElementById('nome').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const assunto = document.getElementById('assunto').value.trim();
+            const mensagem = document.getElementById('mensagem').value.trim();
+
+            const corpo =
+                'Nome: ' + nome + '\r\n' +
+                'E-mail para resposta: ' + email + '\r\n\r\n' +
+                mensagem;
+
+            window.location.href = 'mailto:' + EMAIL_DESTINO +
+                '?subject=' + encodeURIComponent(assunto) +
+                '&body=' + encodeURIComponent(corpo);
+        });
+    </script>
+</body>
+</html>
