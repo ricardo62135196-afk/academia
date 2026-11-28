@@ -44,9 +44,15 @@
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // Troque pelo número da academia: 55 + DDD + número, só dígitos
         const WHATSAPP_NUMERO = '5500000000000';
+
+        // Dados do projeto no Supabase (Project Settings > API)
+        const SUPABASE_URL = 'https://lwwfagkudcksxktdvpvd.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_GUN2u2mgT21UI6H_FYrqyw_h-E5Ei_T';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         // Não permite datas passadas
         const hoje = new Date();
@@ -55,16 +61,36 @@
         const dd = String(hoje.getDate()).padStart(2, '0');
         document.getElementById('data').min = yyyy + '-' + mm + '-' + dd;
 
-        document.getElementById('form-agendamento').addEventListener('submit', function (e) {
+        document.getElementById('form-agendamento').addEventListener('submit', async function (e) {
             e.preventDefault();
 
             if (!this.reportValidity()) return;
 
+            const botao = this.querySelector('button[type="submit"]');
             const nome = document.getElementById('nome').value.trim();
             const modalidade = document.querySelector('input[name="modalidade"]:checked').value;
-            const [ano, mes, dia] = document.getElementById('data').value.split('-');
+            const dataISO = document.getElementById('data').value;
             const horario = document.getElementById('horario').value;
 
+            botao.disabled = true;
+
+            // 1) Salva no banco de dados
+            const { error } = await db.from('agendamentos').insert({
+                nome: nome,
+                modalidade: modalidade,
+                data: dataISO,
+                horario: horario
+            });
+
+            if (error) {
+                console.error(error);
+                alert('Não foi possível registrar o agendamento. Tente novamente.');
+                botao.disabled = false;
+                return;
+            }
+
+            // 2) Abre o WhatsApp com a mensagem pronta
+            const [ano, mes, dia] = dataISO.split('-');
             const mensagem =
                 'Olá! Gostaria de agendar uma aula.\n\n' +
                 'Nome: ' + nome + '\n' +
@@ -72,8 +98,7 @@
                 'Data: ' + dia + '/' + mes + '/' + ano + '\n' +
                 'Horário: ' + horario;
 
-            const url = 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encodeURIComponent(mensagem);
-            window.open(url, '_blank');
+            window.location.href = 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encodeURIComponent(mensagem);
         });
     </script>
 </body>
