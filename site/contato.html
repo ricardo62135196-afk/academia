@@ -35,20 +35,45 @@
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // Troque pelo e-mail que vai receber as mensagens
         const EMAIL_DESTINO = 'contato@exemplo.com';
 
-        document.getElementById('form-contato').addEventListener('submit', function (e) {
+        // Dados do projeto no Supabase (Project Settings > API)
+        const SUPABASE_URL = 'https://lwwfagkudcksxktdvpvd.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_GUN2u2mgT21UI6H_FYrqyw_h-E5Ei_T';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        document.getElementById('form-contato').addEventListener('submit', async function (e) {
             e.preventDefault();
 
             if (!this.reportValidity()) return;
 
+            const botao = this.querySelector('button[type="submit"]');
             const nome = document.getElementById('nome').value.trim();
             const email = document.getElementById('email').value.trim();
             const assunto = document.getElementById('assunto').value.trim();
             const mensagem = document.getElementById('mensagem').value.trim();
 
+            botao.disabled = true;
+
+            // 1) Salva no banco de dados
+            const { error } = await db.from('contatos').insert({
+                nome: nome,
+                email: email,
+                assunto: assunto,
+                mensagem: mensagem
+            });
+
+            if (error) {
+                console.error(error);
+                alert('Não foi possível registrar a mensagem. Tente novamente.');
+                botao.disabled = false;
+                return;
+            }
+
+            // 2) Abre o programa de e-mail com a mensagem pronta
             const corpo =
                 'Nome: ' + nome + '\r\n' +
                 'E-mail para resposta: ' + email + '\r\n\r\n' +
@@ -57,6 +82,8 @@
             window.location.href = 'mailto:' + EMAIL_DESTINO +
                 '?subject=' + encodeURIComponent(assunto) +
                 '&body=' + encodeURIComponent(corpo);
+
+            botao.disabled = false;
         });
     </script>
 </body>
